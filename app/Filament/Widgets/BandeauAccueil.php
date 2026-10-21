@@ -2,6 +2,7 @@
 
 namespace App\Filament\Widgets;
 
+use App\Enums\TypeCompte;
 use App\Filament\Pages\MesInvestissements;
 use App\Filament\Resources\ChargeFixeResource;
 use App\Filament\Resources\DecaissementResource;
@@ -34,7 +35,8 @@ class BandeauAccueil extends Widget
             ['ecran' => 'investissements', 'libelle' => 'Mes investissements', 'icone' => 'heroicon-o-chart-pie', 'url' => MesInvestissements::getUrl()],
         ])->filter(fn (array $a) => $user->accede($a['ecran']))->values()->all();
 
-        $nonJustifiees = $user->accede('decaissements') ? DecaissementResource::getEloquentQuery()->caisseNonJustifiee() : null;
+        $voitComptes = $user->accede('comptes') || $user->accede('investissements');
+        $comptes = $voitComptes ? Compte::where('actif', true)->get() : collect();
 
         return [
             'salutation' => now()->hour < 18 ? 'Bonjour' : 'Bonsoir',
@@ -45,10 +47,10 @@ class BandeauAccueil extends Widget
             'actions' => $actions,
             'date' => ucfirst($jour->isoFormat('dddd D MMMM YYYY')),
             'role' => $user->role->getLabel(),
-            'tresorerie' => $user->accede('comptes') || $user->accede('investissements')
-                ? Montant::mad(Compte::where('actif', true)->get()->sum(fn (Compte $c) => $c->solde()))
-                : '—',
-            'nonJustifiees' => $nonJustifiees ? $nonJustifiees->count().' · '.Montant::mad($nonJustifiees->sum('montant')) : null,
+            'tresorerie' => $voitComptes ? Montant::mad($comptes->sum(fn (Compte $c) => $c->solde())) : '—',
+            'caisse' => $voitComptes
+                ? Montant::mad($comptes->where('type', TypeCompte::Caisse)->sum(fn (Compte $c) => $c->solde()))
+                : null,
         ];
     }
 }

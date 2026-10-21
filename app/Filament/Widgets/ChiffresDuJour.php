@@ -18,7 +18,7 @@ use Livewire\Attributes\Session;
 
 /**
  * Les quatre chiffres clés du tableau de bord, sur la période choisie dans les onglets.
- * Trésorerie et caisse à justifier sont dans le bandeau ; charges et caisse ont leur tableau plus bas.
+ * Trésorerie et solde de caisse sont dans le bandeau ; charges et caisse ont leur tableau plus bas.
  */
 class ChiffresDuJour extends StatsOverviewWidget
 {

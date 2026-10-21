@@ -80,10 +80,10 @@
                     <dt>Trésorerie</dt>
                     <dd>{{ $tresorerie }}</dd>
                 </div>
-                @if ($nonJustifiees)
+                @if ($caisse)
                     <div>
-                        <dt>Caisse à justifier</dt>
-                        <dd>{{ $nonJustifiees }}</dd>
+                        <dt>Caisse</dt>
+                        <dd>{{ $caisse }}</dd>
                     </div>
                 @endif
             </dl>

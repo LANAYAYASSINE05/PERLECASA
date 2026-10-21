@@ -155,7 +155,7 @@ it('affiche le tableau de bord avec les données de démonstration', function ()
     Livewire::test(BandeauAccueil::class)
         ->assertSee('Service Finance')
         ->assertSee('Nouvel encaissement');
-    Livewire::test(BandeauAccueil::class)->assertSee('Caisse à justifier');
+    Livewire::test(BandeauAccueil::class)->assertSee('Caisse');
     Livewire::test(ChiffresDuJour::class)->set('periode', 'mois')->assertSee('Reste à encaisser');
     Livewire::test(ComptesTresorerie::class)
         ->assertSee('Trésorerie disponible')
