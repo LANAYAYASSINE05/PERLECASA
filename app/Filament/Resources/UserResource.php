@@ -5,6 +5,7 @@ namespace App\Filament\Resources;
 use App\Enums\Role;
 use App\Filament\Concerns\AccesParEcran;
 use App\Filament\Resources\UserResource\Pages;
+use App\Filament\Support\ExportListe;
 use App\Models\User;
 use Filament\Forms;
 use Filament\Forms\Form;
@@ -56,6 +57,14 @@ class UserResource extends Resource
                 Tables\Columns\TextColumn::make('email')->visibleFrom('md')->label('E-mail')->searchable(),
                 Tables\Columns\TextColumn::make('role')->label('Rôle')->badge(),
                 Tables\Columns\IconColumn::make('actif')->visibleFrom('md')->boolean(),
+            ])
+            ->headerActions([
+                ExportListe::action('utilisateurs', 'utilisateurs', fn (User $u) => [
+                    'Nom' => $u->name,
+                    'E-mail' => $u->email,
+                    'Rôle' => $u->role,
+                    'Actif' => (bool) $u->actif,
+                ]),
             ])
             ->actions([
                 Tables\Actions\EditAction::make(),

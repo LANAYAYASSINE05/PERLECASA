@@ -8,6 +8,7 @@ use App\Enums\TypeDecaissement;
 use App\Filament\Concerns\AccesParEcran;
 use App\Filament\Resources\DecaissementResource\Pages;
 use App\Filament\Support\Enregistrement;
+use App\Filament\Support\ExportListe;
 use App\Filament\Support\FiltrePeriode;
 use App\Filament\Support\PieceJustificative;
 use App\Filament\Support\RegleFinance;
@@ -196,6 +197,18 @@ class DecaissementResource extends Resource
                 Tables\Filters\SelectFilter::make('compte')->relationship('compte', 'nom'),
                 Tables\Filters\SelectFilter::make('fournisseur')->relationship('fournisseur', 'raison_sociale')
                     ->hidden(fn () => self::caissier()),
+            ])
+            ->headerActions([
+                ExportListe::action('decaissements', 'decaissements', fn (Decaissement $d) => [
+                    'N°' => $d->numero,
+                    'Date' => $d->date_operation,
+                    'Type' => $d->type,
+                    'Bénéficiaire' => $d->destinataire(),
+                    'Mode' => $d->mode,
+                    'Compte' => $d->compte?->nom,
+                    'Montant' => (float) $d->montant,
+                    'Justifié' => $d->type === TypeDecaissement::OperationCaisse ? (bool) $d->justifie : null,
+                ]),
             ])
             ->actions([
                 Tables\Actions\Action::make('justifier')->label('Justifier')

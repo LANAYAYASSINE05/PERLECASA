@@ -5,6 +5,7 @@ namespace App\Filament\Resources;
 use App\Enums\StatutAppartement;
 use App\Filament\Concerns\AccesParEcran;
 use App\Filament\Resources\AppartementResource\Pages;
+use App\Filament\Support\ExportListe;
 use App\Models\Appartement;
 use App\Support\Montant;
 use Filament\Forms;
@@ -59,6 +60,17 @@ class AppartementResource extends Resource
             ->filters([
                 Tables\Filters\SelectFilter::make('programme')->relationship('programme', 'nom'),
                 Tables\Filters\SelectFilter::make('statut')->options(StatutAppartement::class),
+            ])
+            ->headerActions([
+                ExportListe::action('referentiel', 'appartements', fn (Appartement $a) => [
+                    'Programme' => $a->programme?->nom,
+                    'Référence' => $a->reference,
+                    'Typologie' => $a->typologie,
+                    'Surface (m²)' => (float) $a->surface,
+                    'Prix' => (float) $a->prix,
+                    'Statut' => $a->statut,
+                    'Client' => $a->vente?->client?->nomComplet(),
+                ]),
             ])
             ->actions([
                 Tables\Actions\EditAction::make(),

@@ -9,6 +9,7 @@ use App\Enums\TypeEncaissement;
 use App\Filament\Concerns\AccesParEcran;
 use App\Filament\Resources\EncaissementResource\Pages;
 use App\Filament\Support\Enregistrement;
+use App\Filament\Support\ExportListe;
 use App\Filament\Support\FiltrePeriode;
 use App\Filament\Support\ImpressionPiece;
 use App\Filament\Support\RegleFinance;
@@ -136,6 +137,19 @@ class EncaissementResource extends Resource
                 FiltrePeriode::make('date_operation'),
                 Tables\Filters\SelectFilter::make('compte')->relationship('compte', 'nom'),
                 Tables\Filters\SelectFilter::make('mode')->options(ModePaiement::class),
+            ])
+            ->headerActions([
+                ExportListe::action('encaissements', 'encaissements', fn (Encaissement $e) => [
+                    'N°' => $e->numero,
+                    'Date' => $e->date_operation,
+                    'Type' => $e->type,
+                    'Provenance' => $e->provenance(),
+                    'Libellé' => $e->libelle,
+                    'Mode' => $e->mode,
+                    'Compte' => $e->compte?->nom,
+                    'Référence' => $e->reference,
+                    'Montant' => (float) $e->montant,
+                ]),
             ])
             ->actions([
                 ImpressionPiece::make('Reçu', fn (Encaissement $e) => route('encaissements.recu', $e)),

@@ -6,6 +6,7 @@ use App\Enums\StatutBonCommande;
 use App\Filament\Concerns\AccesParEcran;
 use App\Filament\Resources\BonCommandeResource\Pages;
 use App\Filament\Support\Avatar;
+use App\Filament\Support\ExportListe;
 use App\Filament\Support\FiltrePeriode;
 use App\Filament\Support\ImpressionPiece;
 use App\Models\BonCommande;
@@ -103,6 +104,17 @@ class BonCommandeResource extends Resource
                 Tables\Filters\SelectFilter::make('statut')->options(StatutBonCommande::class),
                 Tables\Filters\SelectFilter::make('fournisseur')->relationship('fournisseur', 'raison_sociale'),
                 FiltrePeriode::make('date_commande'),
+            ])
+            ->headerActions([
+                ExportListe::action('fournisseurs', 'bons-commande', fn (BonCommande $b) => [
+                    'N°' => $b->numero,
+                    'Date' => $b->date_commande,
+                    'Fournisseur' => $b->fournisseur?->raison_sociale,
+                    'Objet' => $b->objet,
+                    'Total HT' => $b->totalHt(),
+                    'Total TTC' => $b->totalTtc(),
+                    'Statut' => $b->statut,
+                ]),
             ])
             ->actions([
                 ImpressionPiece::make('Excel', fn (BonCommande $b) => route('bons-commande.imprimer', $b)),

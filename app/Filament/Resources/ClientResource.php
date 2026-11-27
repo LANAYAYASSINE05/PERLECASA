@@ -5,6 +5,7 @@ namespace App\Filament\Resources;
 use App\Filament\Concerns\AccesParEcran;
 use App\Filament\Resources\ClientResource\Pages;
 use App\Filament\Support\Avatar;
+use App\Filament\Support\ExportListe;
 use App\Models\Client;
 use Filament\Forms;
 use Filament\Forms\Form;
@@ -59,6 +60,17 @@ class ClientResource extends Resource
                 Tables\Columns\TextColumn::make('telephone')->label('Téléphone'),
                 Tables\Columns\TextColumn::make('email')->visibleFrom('lg')->label('E-mail'),
                 Tables\Columns\TextColumn::make('ventes_count')->visibleFrom('md')->label('Achats')->alignEnd(),
+            ])
+            ->headerActions([
+                ExportListe::action('referentiel', 'clients', fn (Client $c) => [
+                    'Nom' => $c->nom,
+                    'Prénom' => $c->prenom,
+                    'CIN' => $c->cin,
+                    'Téléphone' => $c->telephone,
+                    'E-mail' => $c->email,
+                    'Adresse' => $c->adresse,
+                    'Achats' => (int) $c->ventes_count,
+                ]),
             ])
             ->actions([
                 Tables\Actions\EditAction::make(),

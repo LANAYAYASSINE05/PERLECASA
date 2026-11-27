@@ -5,6 +5,7 @@ namespace App\Filament\Resources;
 use App\Filament\Concerns\AccesParEcran;
 use App\Filament\Resources\FournisseurResource\Pages;
 use App\Filament\Support\Avatar;
+use App\Filament\Support\ExportListe;
 use App\Models\Fournisseur;
 use App\Support\Montant;
 use Filament\Forms;
@@ -61,6 +62,17 @@ class FournisseurResource extends Resource
                 Tables\Columns\TextColumn::make('decaissements_count')->visibleFrom('md')->label('Paiements')->alignEnd(),
                 Tables\Columns\TextColumn::make('decaissements_sum_montant')->label('Total payé')->alignEnd()->sortable()
                     ->formatStateUsing(fn ($state) => Montant::mad($state))->default(0),
+            ])
+            ->headerActions([
+                ExportListe::action('fournisseurs', 'fournisseurs', fn (Fournisseur $f) => [
+                    'Raison sociale' => $f->raison_sociale,
+                    'ICE' => $f->ice,
+                    'Téléphone' => $f->telephone,
+                    'E-mail' => $f->email,
+                    'Adresse' => $f->adresse,
+                    'Paiements' => (int) $f->decaissements_count,
+                    'Total payé' => (float) ($f->decaissements_sum_montant ?? 0),
+                ]),
             ])
             ->actions([
                 Tables\Actions\EditAction::make(),

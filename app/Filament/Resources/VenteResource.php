@@ -7,6 +7,7 @@ use App\Filament\Concerns\AccesParEcran;
 use App\Filament\Resources\VenteResource\Pages;
 use App\Filament\Support\Avatar;
 use App\Filament\Support\Enregistrement;
+use App\Filament\Support\ExportListe;
 use App\Filament\Support\FiltrePeriode;
 use App\Filament\Support\ImpressionPiece;
 use App\Filament\Support\Jauge;
@@ -115,6 +116,24 @@ class VenteResource extends Resource
                 Tables\Filters\SelectFilter::make('programme')
                     ->relationship('appartement.programme', 'nom'),
                 FiltrePeriode::make('date_vente'),
+            ])
+            ->headerActions([
+                ExportListe::action('ventes', 'ventes', function (Vente $v) {
+                    $encaisse = (float) ($v->encaissements_sum_montant ?? $v->encaisse());
+                    $reste = round((float) $v->prix_vente - $encaisse, 2);
+
+                    return [
+                        'N°' => $v->numero,
+                        'Date' => $v->date_vente,
+                        'Programme' => $v->appartement?->programme?->nom,
+                        'Appartement' => $v->appartement?->reference,
+                        'Client' => $v->client?->nomComplet(),
+                        'Prix' => (float) $v->prix_vente,
+                        'Encaissé' => $encaisse,
+                        'Reste dû' => $reste,
+                        'Statut' => $reste > 0.001 ? 'En cours' : 'Soldée',
+                    ];
+                }),
             ])
             ->actions([
                 Tables\Actions\Action::make('encaisser')->label('Encaisser')

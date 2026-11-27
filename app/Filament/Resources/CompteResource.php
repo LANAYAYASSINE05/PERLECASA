@@ -5,6 +5,7 @@ namespace App\Filament\Resources;
 use App\Enums\TypeCompte;
 use App\Filament\Concerns\AccesParEcran;
 use App\Filament\Resources\CompteResource\Pages;
+use App\Filament\Support\ExportListe;
 use App\Models\Compte;
 use App\Support\Montant;
 use Filament\Forms;
@@ -68,6 +69,19 @@ class CompteResource extends Resource
                     ->formatStateUsing(fn ($state) => Montant::mad($state))
                     ->color(fn ($state) => $state < 0 ? 'danger' : null),
                 Tables\Columns\IconColumn::make('actif')->visibleFrom('md')->boolean(),
+            ])
+            ->headerActions([
+                ExportListe::action('comptes', 'comptes', fn (Compte $c) => [
+                    'Compte' => $c->nom,
+                    'Type' => $c->type,
+                    'Banque' => $c->banque,
+                    'RIB' => $c->rib,
+                    'Solde initial' => (float) $c->solde_initial,
+                    'Entrées' => (float) ($c->encaissements_sum_montant ?? 0),
+                    'Sorties' => (float) ($c->decaissements_sum_montant ?? 0),
+                    'Solde' => (float) $c->solde_initial + (float) ($c->encaissements_sum_montant ?? 0) - (float) ($c->decaissements_sum_montant ?? 0),
+                    'Actif' => (bool) $c->actif,
+                ]),
             ])
             ->actions([
                 Tables\Actions\EditAction::make(),

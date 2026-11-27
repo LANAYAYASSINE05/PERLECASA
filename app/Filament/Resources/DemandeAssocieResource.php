@@ -6,6 +6,7 @@ use App\Enums\StatutDemande;
 use App\Enums\TypeDemande;
 use App\Filament\Concerns\AccesParEcran;
 use App\Filament\Resources\DemandeAssocieResource\Pages;
+use App\Filament\Support\ExportListe;
 use App\Models\DemandeAssocie;
 use App\Support\Montant;
 use Filament\Forms;
@@ -58,6 +59,17 @@ class DemandeAssocieResource extends Resource
             ->filters([
                 Tables\Filters\SelectFilter::make('statut')->options(StatutDemande::class)->default(StatutDemande::EnAttente->value),
                 Tables\Filters\SelectFilter::make('type')->options(TypeDemande::class),
+            ])
+            ->headerActions([
+                ExportListe::action('associes', 'demandes-associes', fn (DemandeAssocie $d) => [
+                    'Associé' => $d->associe?->name,
+                    'Objet' => $d->objet,
+                    'Type' => $d->type,
+                    'Montant' => $d->montant !== null ? (float) $d->montant : null,
+                    'Envoyée le' => $d->created_at,
+                    'Statut' => $d->statut,
+                    'Traitée le' => $d->traite_le,
+                ]),
             ])
             ->actions([
                 Tables\Actions\Action::make('traiter')->label('Répondre')

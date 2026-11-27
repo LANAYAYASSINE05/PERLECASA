@@ -98,6 +98,7 @@ class AdminPanelProvider extends PanelProvider
                 NavigationGroup::make('Encaissements'),
                 NavigationGroup::make('Décaissements'),
                 NavigationGroup::make('Trésorerie'),
+                NavigationGroup::make('Pilotage'),
                 NavigationGroup::make('Référentiel'),
                 NavigationGroup::make('Administration'),
             ])

@@ -5,6 +5,7 @@ namespace App\Filament\Resources;
 use App\Enums\StatutAppartement;
 use App\Filament\Concerns\AccesParEcran;
 use App\Filament\Resources\ProgrammeResource\Pages;
+use App\Filament\Support\ExportListe;
 use App\Models\Programme;
 use Filament\Forms;
 use Filament\Forms\Form;
@@ -48,6 +49,14 @@ class ProgrammeResource extends Resource
                 Tables\Columns\TextColumn::make('appartements_count')->label('Appartements')->alignEnd(),
                 Tables\Columns\TextColumn::make('vendus_count')->label('Vendus')->alignEnd()
                     ->description(fn (Programme $p) => $p->appartements_count ? round($p->vendus_count * 100 / $p->appartements_count).' %' : null),
+            ])
+            ->headerActions([
+                ExportListe::action('referentiel', 'programmes', fn (Programme $p) => [
+                    'Nom' => $p->nom,
+                    'Ville' => $p->ville,
+                    'Appartements' => (int) $p->appartements_count,
+                    'Vendus' => (int) $p->vendus_count,
+                ]),
             ])
             ->actions([
                 Tables\Actions\EditAction::make(),

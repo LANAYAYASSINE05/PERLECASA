@@ -10,6 +10,7 @@ use App\Enums\TypeDecaissement;
 use App\Filament\Concerns\AccesParEcran;
 use App\Filament\Resources\ChargeFixeResource\Pages;
 use App\Filament\Support\Enregistrement;
+use App\Filament\Support\ExportListe;
 use App\Filament\Support\RegleFinance;
 use App\Models\ChargeFixe;
 use App\Models\Compte;
@@ -82,6 +83,18 @@ class ChargeFixeResource extends Resource
             ->filters([
                 Tables\Filters\SelectFilter::make('categorie')->label('Catégorie')->options(CategorieCharge::class),
                 Tables\Filters\TernaryFilter::make('actif')->default(true),
+            ])
+            ->headerActions([
+                ExportListe::action('charges', 'charges-fixes', fn (ChargeFixe $c) => [
+                    'Libellé' => $c->libelle,
+                    'Fournisseur' => $c->fournisseur?->raison_sociale,
+                    'Catégorie' => $c->categorie,
+                    'Périodicité' => $c->periodicite,
+                    'Montant' => (float) $c->montant,
+                    'Dernière période' => $c->decaissements_max_periode,
+                    'À payer' => $c->actif ? $c->prochainePeriode() : null,
+                    'Actif' => (bool) $c->actif,
+                ]),
             ])
             ->actions([
                 Tables\Actions\Action::make('payer')->label('Payer')

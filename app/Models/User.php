@@ -21,7 +21,7 @@ class User extends Authenticatable implements FilamentUser
 
     /** Écrans ouverts à chaque rôle ; l'administrateur a tout. */
     private const ECRANS = [
-        'comptable' => ['tableau', 'ventes', 'encaissements', 'decaissements', 'charges', 'fournisseurs', 'comptes', 'referentiel'],
+        'comptable' => ['tableau', 'ventes', 'encaissements', 'decaissements', 'charges', 'fournisseurs', 'comptes', 'referentiel', 'rapports'],
         'caissier' => ['tableau', 'decaissements'],
         'associe' => ['tableau', 'investissements'],
     ];
