@@ -281,51 +281,63 @@ class PiecesCommerciales
         $apporte = $associe->totalApporte();
         $rembourse = $associe->totalRembourse();
         $net = $apporte - $rembourse;
+
+        // Même grille que le reçu : Référence, Description, Mode, Montant.
         $ligne = fn (Encaissement|Decaissement $m, float $signe) => [
-            $m->numero,
-            trim($m->type->getLabel().' · '.($m->libelle ?? $m->motif ?? $m->compte?->nom), ' ·'),
-            $m->date_operation->format('d/m/Y'),
+            (string) $m->numero,
+            trim(
+                $m->type->getLabel()
+                .' · '.$m->date_operation->format('d/m/Y')
+                .' · '.($m->libelle ?? $m->motif ?? $m->compte?->nom ?? ''),
+                ' ·'
+            ),
+            (string) $m->mode?->getLabel(),
             self::valeur($signe * (float) $m->montant),
         ];
+
+        $apports = $associe->apports()->with('compte')->orderBy('date_operation')->get();
+        $remboursements = $associe->remboursements()->with('compte')->orderBy('date_operation')->get();
 
         return [
             'titre' => 'Relevé associé',
             'numero' => $associe->id.'-'.now()->format('Ymd'),
-            'infos' => [
+            'infos' => array_filter([
                 'Date' => now()->format('d/m/Y'),
+                'Nature' => 'Situation des apports et remboursements',
                 'Part du capital' => number_format($associe->partDuCapital(), 2, ',', ' ').' %',
-            ],
+            ]),
             'tiers' => [
                 'code' => 'Code Associé : '.$associe->id,
                 'nom' => $associe->name,
-                'lignes' => [$associe->email],
+                'lignes' => array_filter([$associe->email]),
             ],
             'colonnes' => [
-                ['N°', 'gauche', 16],
-                ['Nature', 'gauche', 52],
-                ['Date', 'centre', 14],
+                ['Référence', 'gauche', 16],
+                ['Description', 'gauche', 52],
+                ['Mode', 'centre', 14],
                 ['Montant', 'droite', 18],
             ],
-            'sections' => [
-                [
+            'sections' => array_values(array_filter([
+                $apports->isNotEmpty() ? [
                     'titre' => 'Apports',
-                    'lignes' => $associe->apports()->with('compte')->orderBy('date_operation')->get()
-                        ->map(fn (Encaissement $e) => $ligne($e, 1))->all(),
-                ],
-                [
+                    'lignes' => $apports->map(fn (Encaissement $e) => $ligne($e, 1))->all(),
+                ] : null,
+                $remboursements->isNotEmpty() ? [
                     'titre' => 'Remboursements',
-                    'lignes' => $associe->remboursements()->with('compte')->orderBy('date_operation')->get()
-                        ->map(fn (Decaissement $d) => $ligne($d, -1))->all(),
-                ],
-            ],
-            'arrete' => 'Arrêté le présent relevé au net investi de :',
+                    'lignes' => $remboursements->map(fn (Decaissement $d) => $ligne($d, -1))->all(),
+                ] : null,
+            ])),
+            'arrete' => 'Arrêté le présent relevé à la somme nette investie de :',
             'lettres' => MontantEnLettres::dirhams(abs($net)),
             'totaux' => [
                 ['Total apporté', self::valeur($apporte)],
                 ['Total remboursé', self::valeur($rembourse)],
                 ['Net investi', self::valeur($net)],
             ],
-            'conditions' => [],
+            'conditions' => [
+                'Associé' => $associe->name,
+                'Part du capital' => number_format($associe->partDuCapital(), 2, ',', ' ').' %',
+            ],
             'banque' => [],
             'signatures' => ['L’associé', 'Service Finance'],
         ];

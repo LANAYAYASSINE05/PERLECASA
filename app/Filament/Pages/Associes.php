@@ -2,6 +2,7 @@
 
 namespace App\Filament\Pages;
 
+use App\Filament\Support\ImpressionPiece;
 use App\Models\User;
 use App\Support\Montant;
 use Filament\Pages\Page;
@@ -53,10 +54,7 @@ class Associes extends Page implements HasTable
                     ->formatStateUsing(fn ($state) => number_format((float) $state, 2, ',', ' ').' %'),
             ])
             ->actions([
-                Tables\Actions\Action::make('releve')->label('Relevé')
-                    ->icon('heroicon-o-table-cells')->color('success')
-                    ->url(fn (User $u) => route('associes.releve', $u))
-                    ->extraAttributes(['download' => true]),
+                ImpressionPiece::make('Relevé', fn (User $u) => route('associes.releve', $u)),
             ]);
     }
 }
