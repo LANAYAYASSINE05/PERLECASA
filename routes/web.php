@@ -3,6 +3,7 @@
 use App\Models\BonCommande;
 use App\Models\Decaissement;
 use App\Models\Encaissement;
+use App\Models\Fournisseur;
 use App\Models\User;
 use App\Models\Vente;
 use App\Services\PiecesCommerciales;
@@ -50,4 +51,10 @@ Route::middleware('auth')->group(function () {
 
         return PiecesExcel::telecharger(PiecesCommerciales::releveAssocie($user));
     })->name('associes.releve');
+
+    Route::get('/fournisseurs/{fournisseur}/releve', function (Fournisseur $fournisseur) {
+        abort_unless(auth()->user()->accede('fournisseurs'), 403);
+
+        return PiecesExcel::telecharger(PiecesCommerciales::releveFournisseur($fournisseur));
+    })->name('fournisseurs.releve');
 });

@@ -9,6 +9,7 @@ use App\Models\BonCommande;
 use App\Models\Compte;
 use App\Models\Decaissement;
 use App\Models\Encaissement;
+use App\Models\Fournisseur;
 use App\Models\LigneBonCommande;
 use App\Models\User;
 use App\Models\Vente;
@@ -340,6 +341,70 @@ class PiecesCommerciales
             ],
             'banque' => [],
             'signatures' => ['L’associé', 'Service Finance'],
+        ];
+    }
+
+    public static function releveFournisseur(Fournisseur $fournisseur): array
+    {
+        $paiements = $fournisseur->decaissements()
+            ->with('compte')
+            ->orderBy('date_operation')
+            ->get();
+        $total = round((float) $paiements->sum('montant'), 2);
+
+        $lignes = $paiements->map(fn (Decaissement $d) => [
+            (string) $d->numero,
+            trim(
+                'Paiement fournisseur'
+                .' · '.$d->date_operation->format('d/m/Y')
+                .' · '.($d->reference_facture ? "Facture {$d->reference_facture}" : ($d->motif ?: $d->compte?->nom ?? '')),
+                ' ·'
+            ),
+            (string) $d->mode?->getLabel(),
+            self::valeur((float) $d->montant),
+        ])->all();
+
+        return [
+            'titre' => 'Relevé fournisseur',
+            'numero' => $fournisseur->code().'-'.now()->format('Ymd'),
+            'infos' => array_filter([
+                'Date' => now()->format('d/m/Y'),
+                'Nature' => 'Situation des paiements',
+                'Nombre de paiements' => (string) $paiements->count(),
+            ]),
+            'tiers' => [
+                'code' => 'Code Fournisseur : '.$fournisseur->code(),
+                'nom' => $fournisseur->raison_sociale,
+                'lignes' => array_filter([
+                    $fournisseur->ice ? 'ICE : '.$fournisseur->ice : null,
+                    $fournisseur->adresse,
+                    $fournisseur->telephone ? 'Tél : '.$fournisseur->telephone : null,
+                    $fournisseur->email,
+                ]),
+            ],
+            'colonnes' => [
+                ['Référence', 'gauche', 16],
+                ['Description', 'gauche', 52],
+                ['Mode', 'centre', 14],
+                ['Montant', 'droite', 18],
+            ],
+            'sections' => [[
+                'titre' => $paiements->isEmpty()
+                    ? 'Aucun paiement enregistré'
+                    : 'Paiements',
+                'lignes' => $lignes,
+            ]],
+            'arrete' => 'Arrêté le présent relevé au total des paiements de :',
+            'lettres' => MontantEnLettres::dirhams($total),
+            'totaux' => [
+                ['Total payé', self::valeur($total)],
+            ],
+            'conditions' => array_filter([
+                'Fournisseur' => $fournisseur->raison_sociale,
+                'ICE' => $fournisseur->ice,
+            ]),
+            'banque' => [],
+            'signatures' => ['Le fournisseur', 'Service Finance'],
         ];
     }
 

@@ -309,7 +309,7 @@ function chargementPages() {
         /* Les pièces Excel et justificatives se téléchargent sans quitter la page. */
         if (url.origin !== window.location.origin
             || (url.pathname === window.location.pathname && url.search === window.location.search)
-            || /\/(facture|recu|imprimer|piece)$/.test(url.pathname)) {
+            || /\/(facture|recu|imprimer|piece|releve)$/.test(url.pathname)) {
             return;
         }
 

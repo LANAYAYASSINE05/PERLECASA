@@ -6,6 +6,7 @@ use App\Filament\Concerns\AccesParEcran;
 use App\Filament\Resources\FournisseurResource\Pages;
 use App\Filament\Support\Avatar;
 use App\Filament\Support\ExportListe;
+use App\Filament\Support\ImpressionPiece;
 use App\Models\Fournisseur;
 use App\Support\Montant;
 use Filament\Forms;
@@ -75,6 +76,7 @@ class FournisseurResource extends Resource
                 ]),
             ])
             ->actions([
+                ImpressionPiece::make('Relevé', fn (Fournisseur $f) => route('fournisseurs.releve', $f)),
                 Tables\Actions\EditAction::make(),
                 Tables\Actions\DeleteAction::make()
                     ->hidden(fn (Fournisseur $f) => $f->decaissements_count + $f->charges_fixes_count > 0),

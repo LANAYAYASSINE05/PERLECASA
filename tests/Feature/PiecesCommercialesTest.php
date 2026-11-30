@@ -2,9 +2,11 @@
 
 use App\Enums\ModePaiement;
 use App\Enums\Role;
+use App\Enums\TypeDecaissement;
 use App\Enums\TypeEncaissement;
 use App\Filament\Resources\BonCommandeResource\Pages\ManageBonsCommande;
 use App\Models\BonCommande;
+use App\Models\Decaissement;
 use App\Models\Encaissement;
 use App\Models\Fournisseur;
 use App\Services\PiecesCommerciales;
@@ -149,6 +151,31 @@ it('refuse les pièces commerciales à l’opérateur de caisse', function () {
     $this->actingAs($caissier)->get(route('ventes.contrat', $vente))->assertForbidden();
     $this->actingAs($caissier)->get(route('bons-commande.imprimer', bonCommande()))->assertForbidden();
     $this->actingAs($caissier)->get('/bons-commande')->assertForbidden();
+    $this->actingAs($caissier)->get(route('fournisseurs.releve', Fournisseur::create(['raison_sociale' => 'Interdit'])))->assertForbidden();
+});
+
+it('télécharge le relevé fournisseur au format du reçu', function () {
+    $fournisseur = Fournisseur::create(['raison_sociale' => 'Sotravaux Relevé', 'ice' => '001122334400055']);
+    Decaissement::create([
+        'type' => TypeDecaissement::Fournisseur,
+        'fournisseur_id' => $fournisseur->id,
+        'date_operation' => now(),
+        'compte_id' => compte()->id,
+        'mode' => ModePaiement::Virement,
+        'montant' => 15000,
+        'reference_facture' => 'F-2026-01',
+    ]);
+
+    $this->actingAs(utilisateur())->get(route('fournisseurs.releve', $fournisseur))
+        ->assertOk()
+        ->assertDownload()
+        ->assertHeader('content-type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+
+    $feuille = PiecesExcel::classeur(PiecesCommerciales::releveFournisseur($fournisseur))->getActiveSheet();
+    $valeurs = collect($feuille->toArray(null, false, false))->flatten()->filter()->values();
+
+    expect($valeurs)->toContain('RELEVÉ FOURNISSEUR', 'Sotravaux Relevé', 'Total payé')
+        ->and(aDroiteDe($feuille, 'Total payé', 'F'))->toBe(15000.0);
 });
 
 it('crée un bon de commande avec ses lignes depuis l’écran', function () {
